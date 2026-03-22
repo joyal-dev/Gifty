@@ -1,0 +1,398 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gifty</title>
+    <script>
+        (function () {
+            const stored = localStorage.getItem("theme");
+            const prefersDark = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
+            const isDark = stored ? stored === "dark" : prefersDark;
+            document.documentElement.classList.toggle("dark", isDark);
+        })();
+    </script>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        // Ensure Tailwind uses class-based dark mode (prevents “stuck in dark” when OS theme is dark).
+        if (window.tailwind) {
+            window.tailwind.config = window.tailwind.config || {};
+            window.tailwind.config.darkMode = "class";
+            if (typeof window.tailwind.refresh === "function") window.tailwind.refresh();
+        }
+    </script>
+    <link rel="stylesheet" href="styles.css">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" rel="stylesheet">
+</head>
+<body class="min-h-screen bg-white dark:bg-black text-zinc-900 dark:text-white transition-colors antialiased">
+    <!-- NAVBAR -->
+    <nav class="border-b border-zinc-200 dark:border-zinc-800 bg-white dark:bg-black sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto px-6 py-4 flex items-center justify-between">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 bg-gradient-to-br from-amber-500 to-orange-600 rounded-2xl flex items-center justify-center text-white text-xl shadow-lg">
+                    <i class="fa-solid fa-gift"></i>
+                </div>
+                <div>
+                    <span class="text-3xl font-semibold tracking-tighter">Gifty</span>
+                </div>
+            </div>
+            
+            <div class="hidden md:flex items-center gap-8 text-sm font-medium">
+                <button onclick="switchView('home')" class="nav-link active">Home</button>
+                <button onclick="switchView('quiz')" class="nav-link">Suggest Gift</button>
+                <button onclick="switchView('trends')" class="nav-link">Trending Gifts</button>
+                <button onclick="switchView('profiles')" class="nav-link">Saved Profiles</button>
+            </div>
+
+            <div class="flex items-center gap-4">
+                <!-- Dark mode toggle -->
+                <button onclick="toggleDarkMode()" aria-label="Toggle theme"
+                        class="w-10 h-10 flex items-center justify-center rounded-2xl hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors">
+                    <i id="theme-icon" class="fa-solid fa-moon text-xl"></i>
+                </button>
+                
+                <!-- Mobile menu -->
+                <button onclick="toggleMobileMenu()" class="md:hidden w-10 h-10 flex items-center justify-center">
+                    <i class="fa-solid fa-bars text-2xl"></i>
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- MOBILE MENU -->
+    <div id="mobile-menu" class="hidden md:hidden fixed inset-0 bg-white dark:bg-black z-50 pt-20 px-6">
+        <div class="flex flex-col gap-6 text-lg font-medium">
+            <button onclick="switchView('home');toggleMobileMenu()" class="text-left py-3 border-b">Home</button>
+            <button onclick="switchView('quiz');toggleMobileMenu()" class="text-left py-3 border-b">Suggest Gift</button>
+            <button onclick="switchView('trends');toggleMobileMenu()" class="text-left py-3 border-b">Trending Gifts</button>
+            <button onclick="switchView('profiles');toggleMobileMenu()" class="text-left py-3 border-b">Saved Profiles</button>
+        </div>
+    </div>
+
+    <!-- VIEWS CONTAINER -->
+    <div id="views" class="max-w-7xl mx-auto px-6 py-8">
+        
+        <!-- HOME VIEW -->
+        <div id="home-view" class="view">
+            <div class="grid md:grid-cols-2 gap-12 items-center min-h-[70vh]">
+                <div>
+                    <h1 class="text-5xl md:text-6xl font-bold tracking-tighter leading-none mb-6">
+                        Never struggle<br>with gifts again
+                    </h1>
+                    <p class="text-xl text-zinc-600 dark:text-zinc-400 mb-10 max-w-md">
+                        AI-powered suggestions that solve every gift-buying headache — for anyone, anywhere.
+                    </p>
+                    <div class="flex flex-wrap gap-4">
+                        <button onclick="switchView('quiz')" 
+                                class="px-9 py-5 bg-gradient-to-r from-amber-500 to-orange-600 text-white rounded-3xl font-semibold text-lg shadow-xl hover:brightness-105 transition-all flex items-center gap-3">
+                            <i class="fa-solid fa-wand-magic-sparkles"></i>
+                            Get suggestions
+                        </button>
+                        <button onclick="switchView('trends')" 
+                                class="px-8 py-5 border-2 border-zinc-300 dark:border-zinc-700 rounded-3xl font-semibold text-lg hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-all">
+                            See trending gifts
+                        </button>
+                    </div>
+                    
+                    <!-- Trust bar -->
+                    <div class="mt-12 flex items-center gap-8 text-sm opacity-70">
+                        <div class="flex items-center gap-2">
+                            <i class="fa-solid fa-star text-amber-400"></i>
+                            <span>4.98 • 12,458 gifts given</span>
+                        </div>
+                        <div>✓ 48-hour delivery options</div>
+                        <div>✓ 100% regret-free guarantee</div>
+                    </div>
+                </div>
+                
+                <!-- Hero visual -->
+                <div class="relative">
+                    <div class="bg-white dark:bg-zinc-900 rounded-3xl shadow-2xl p-8 max-w-md mx-auto">
+                        <img src="https://picsum.photos/id/1015/600/400" alt="Happy recipient" 
+                             class="rounded-2xl shadow-inner w-full">
+                        <div class="mt-6 text-center">
+                            <div class="inline-flex items-center gap-2 bg-amber-100 dark:bg-amber-900 text-amber-700 dark:text-amber-300 px-6 py-2 rounded-3xl text-sm font-medium">
+                                <i class="fa-solid fa-circle-check"></i>
+                                98% match for your mom
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Floating cards -->
+                    <div class="absolute -top-8 -right-8 bg-white dark:bg-zinc-900 rounded-2xl shadow-xl p-4 w-48 rotate-6">
+                        <div class="flex gap-3">
+                            <img src="https://picsum.photos/id/201/80/80" class="w-12 h-12 rounded-xl object-cover">
+                            <div>
+                                <p class="font-medium text-sm">Personalised Coffee Mug</p>
+                                <p class="text-amber-500 text-xs">₹899 • 94% match</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Quick problems solved -->
+            <div class="mt-20">
+                <h2 class="text-center text-2xl font-semibold mb-10 text-zinc-500 dark:text-zinc-400">We fixed all 10 common gift struggles</h2>
+                <div class="grid grid-cols-2 md:grid-cols-5 gap-6">
+                    <!-- pain points small cards -->
+                    <div class="bg-white dark:bg-zinc-900 rounded-3xl p-6 text-center shadow-sm">
+                        <div class="text-4xl mb-3">🤷‍♂️</div>
+                        <p class="font-medium">“Don’t know them well”</p>
+                    </div>
+                    <div class="bg-white dark:bg-zinc-900 rounded-3xl p-6 text-center shadow-sm">
+                        <div class="text-4xl mb-3">📦</div>
+                        <p class="font-medium">“They already own it”</p>
+                    </div>
+                    <div class="bg-white dark:bg-zinc-900 rounded-3xl p-6 text-center shadow-sm">
+                        <div class="text-4xl mb-3">💰</div>
+                        <p class="font-medium">Budget confusion</p>
+                    </div>
+                    <div class="bg-white dark:bg-zinc-900 rounded-3xl p-6 text-center shadow-sm">
+                        <div class="text-4xl mb-3">⏰</div>
+                        <p class="font-medium">Last-minute panic</p>
+                    </div>
+                    <div class="bg-white dark:bg-zinc-900 rounded-3xl p-6 text-center shadow-sm">
+                        <div class="text-4xl mb-3">😵</div>
+                        <p class="font-medium">Too many choices</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- QUIZ VIEW -->
+        <div id="quiz-view" class="view hidden">
+            <div class="max-w-2xl mx-auto">
+                <!-- Progress -->
+                <div class="flex justify-between mb-8 text-xs font-medium">
+                    <div id="step-1" onclick="goToStep(1)" class="step-dot active">1. Occasion</div>
+                    <div id="step-2" onclick="goToStep(2)" class="step-dot">2. Recipient</div>
+                    <div id="step-3" onclick="goToStep(3)" class="step-dot">3. Budget &amp; Filters</div>
+                    <div id="step-4" onclick="goToStep(4)" class="step-dot">4. Avoid Duplicates</div>
+                </div>
+
+                <!-- STEP 1 -->
+                <div id="step-content-1" class="step-content">
+                    <h2 class="text-4xl font-bold mb-2">What’s the occasion?</h2>
+                    <p class="text-zinc-500 mb-8">We have special suggestions for every Indian festival &amp; moment</p>
+                    
+                    <div class="grid grid-cols-2 md:grid-cols-3 gap-4" id="occasion-grid">
+                        <!-- populated by JS -->
+                    </div>
+                </div>
+
+                <!-- STEP 2 -->
+                <div id="step-content-2" class="step-content hidden">
+                    <h2 class="text-4xl font-bold mb-8">Tell us about the recipient</h2>
+                    
+                    <div class="space-y-8">
+                        <div>
+                            <label class="block text-sm font-medium mb-3">Relationship</label>
+                            <select id="relationship" class="w-full px-6 py-5 rounded-3xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 focus:outline-none focus:border-amber-500">
+                                <option value="">Select...</option>
+                                <option value="Mom">Mom</option>
+                                <option value="Dad">Dad</option>
+                                <option value="Partner">Partner / Spouse</option>
+                                <option value="Brother">Brother / Sibling</option>
+                                <option value="Sister">Sister</option>
+                                <option value="Best Friend">Best Friend</option>
+                                <option value="Colleague">Office Colleague</option>
+                                <option value="Boss">Boss</option>
+                            </select>
+                        </div>
+                        
+                        <div class="grid grid-cols-2 gap-6">
+                            <div>
+                                <label class="block text-sm font-medium mb-3">Age range</label>
+                                <input id="age" type="text" placeholder="28" 
+                                       class="w-full px-6 py-5 rounded-3xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900">
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium mb-3">Main interests (pick 2-3)</label>
+                                <div class="flex flex-wrap gap-3" id="hobbies-grid">
+                                    <!-- populated by JS -->
+                                </div>
+                                <div class="mt-4 flex gap-3">
+                                    <input id="interest-input" type="text" placeholder="Add an interest (e.g., Photography)"
+                                           class="flex-1 px-5 py-4 rounded-3xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500">
+                                    <button onclick="addCustomInterest()" class="px-6 py-4 rounded-3xl bg-zinc-900 text-white dark:bg-white dark:text-zinc-900 text-sm font-semibold">
+                                        Add
+                                    </button>
+                                </div>
+                                <p class="mt-2 text-xs text-zinc-500">Tip: Add interests to make suggestions more accurate.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- STEP 3 -->
+                <div id="step-content-3" class="step-content hidden">
+                    <h2 class="text-4xl font-bold mb-8">Budget &amp; extra filters</h2>
+                    
+                    <div class="mb-10">
+                        <div class="flex justify-between text-sm mb-2">
+                            <span>₹500</span>
+                            <span id="budget-display" class="font-semibold">₹5,000</span>
+                            <span>₹50,000</span>
+                        </div>
+                        <input type="range" id="budget-slider" 
+                               min="500" max="50000" value="5000" step="100"
+                               class="w-full accent-amber-500">
+                    </div>
+                    
+                    <div class="grid grid-cols-2 gap-6">
+                        <div class="flex items-center gap-4 bg-white dark:bg-zinc-900 p-6 rounded-3xl border border-zinc-200 dark:border-zinc-700">
+                            <input type="checkbox" id="eco" class="w-6 h-6 accent-green-500">
+                            <label for="eco" class="font-medium cursor-pointer flex-1">
+                                <i class="fa-solid fa-leaf text-green-500"></i> Eco-friendly only
+                            </label>
+                        </div>
+                        <div class="flex items-center gap-4 bg-white dark:bg-zinc-900 p-6 rounded-3xl border border-zinc-200 dark:border-zinc-700">
+                            <input type="checkbox" id="last-minute" class="w-6 h-6 accent-orange-500">
+                            <label for="last-minute" class="font-medium cursor-pointer flex-1">
+                                <i class="fa-solid fa-rocket"></i> 24-48 hr delivery
+                            </label>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- STEP 4 -->
+                <div id="step-content-4" class="step-content hidden">
+                    <h2 class="text-4xl font-bold mb-6">Anything they already own?</h2>
+                    <p class="text-zinc-500 mb-6">We’ll avoid these completely</p>
+                    
+                    <input id="avoid-input" type="text" 
+                           class="w-full px-6 py-6 rounded-3xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-lg"
+                           placeholder="e.g. perfume, wallet, watch">
+                    
+                    <div class="mt-10 text-xs text-zinc-400">Tip: Separate with commas</div>
+                </div>
+
+                <!-- Navigation buttons -->
+                <div class="flex justify-between mt-12">
+                    <button onclick="prevStep()" 
+                            class="px-8 py-4 text-lg font-medium flex items-center gap-2 hover:bg-zinc-100 dark:hover:bg-zinc-800 rounded-3xl">
+                        <i class="fa-solid fa-chevron-left"></i> Back
+                    </button>
+                    <button onclick="nextStep()" id="next-btn"
+                            class="px-10 py-4 bg-zinc-900 dark:bg-white text-white dark:text-zinc-900 rounded-3xl font-semibold flex items-center gap-3">
+                        Continue 
+                        <i class="fa-solid fa-chevron-right"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- RESULTS VIEW -->
+        <div id="results-view" class="view hidden">
+            <div class="flex justify-between items-end mb-8">
+                <div>
+                    <h2 class="text-4xl font-bold">Your personalised suggestions</h2>
+                    <p id="results-subtitle" class="text-zinc-500">Based on your answers • 94% average match</p>
+                </div>
+                <button onclick="switchView('quiz')" 
+                        class="text-sm flex items-center gap-2 hover:text-amber-500">
+                    <i class="fa-solid fa-rotate-right"></i> New suggestion
+                </button>
+            </div>
+            
+            <div id="gift-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+                <!-- Populated by JS -->
+            </div>
+
+            <div id="results-footer" class="mt-10 flex flex-col sm:flex-row items-center justify-between gap-4">
+                <p id="results-count" class="text-sm text-zinc-500"></p>
+                <button id="load-more-btn" onclick="loadMoreGifts()"
+                        class="hidden px-7 py-4 rounded-3xl border border-zinc-200 dark:border-zinc-700 hover:border-amber-500 hover:bg-zinc-50 dark:hover:bg-zinc-800 text-sm font-semibold">
+                    Load more
+                </button>
+            </div>
+            
+            <div class="mt-16 text-center">
+                <button onclick="saveCurrentProfile()" 
+                        class="px-8 py-5 border-2 border-dashed border-zinc-300 dark:border-zinc-700 rounded-3xl text-sm flex items-center gap-3 mx-auto hover:border-amber-500">
+                    <i class="fa-solid fa-bookmark"></i>
+                    Save this recipient as a profile (Mom / Friend etc.)
+                </button>
+            </div>
+        </div>
+
+        <!-- TRENDS VIEW -->
+        <div id="trends-view" class="view hidden">
+            <h2 class="text-4xl font-bold mb-8">Trending gifts right now</h2>
+            <div id="trends-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">
+                <!-- Populated by JS -->
+            </div>
+        </div>
+
+        <!-- PROFILES VIEW -->
+        <div id="profiles-view" class="view hidden">
+            <h2 class="text-4xl font-bold mb-8">Your saved profiles</h2>
+            <div id="profiles-list" class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                <!-- Populated by JS -->
+            </div>
+            <button onclick="createNewProfile()" 
+                    class="mt-12 w-full py-6 border-2 border-dashed border-zinc-300 dark:border-zinc-700 rounded-3xl text-lg font-medium">
+                + Create new profile
+            </button>
+        </div>
+    </div>
+
+    <!-- GIFT DETAIL MODAL -->
+    <div id="gift-modal" onclick="closeModal()"
+         class="hidden fixed inset-0 bg-black/70 flex items-center justify-center z-[100] p-6">
+        <div onclick="event.stopPropagation()"
+             class="bg-white dark:bg-black rounded-3xl max-w-lg w-full overflow-hidden border border-zinc-200 dark:border-zinc-800 shadow-2xl">
+            <div id="gift-modal-content">
+                <!-- Filled by JS -->
+            </div>
+        </div>
+    </div>
+
+    <!-- TOAST (no browser alerts) -->
+    <div id="toast"
+         class="hidden fixed top-4 left-1/2 -translate-x-1/2 z-[120] max-w-lg w-[calc(100%-2rem)]">
+        <div id="toast-inner"
+             class="flex items-start gap-3 rounded-2xl border border-zinc-200 dark:border-zinc-800 bg-white/95 dark:bg-black/90 backdrop-blur px-4 py-3 shadow-xl">
+            <div id="toast-icon" class="mt-0.5 text-amber-600 dark:text-amber-400">
+                <i class="fa-solid fa-circle-info"></i>
+            </div>
+            <div class="flex-1">
+                <p id="toast-text" class="text-sm font-medium"></p>
+            </div>
+            <button onclick="hideToast()" class="w-9 h-9 rounded-xl hover:bg-zinc-100 dark:hover:bg-zinc-800">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+        </div>
+    </div>
+
+    <!-- DIALOG (replaces prompt/confirm) -->
+    <div id="dialog" class="hidden fixed inset-0 z-[130] bg-black/60 p-6">
+        <div class="max-w-md mx-auto mt-24 bg-white dark:bg-black rounded-3xl overflow-hidden shadow-2xl border border-zinc-200 dark:border-zinc-800">
+            <div class="p-6">
+                <p id="dialog-title" class="text-lg font-semibold"></p>
+                <p id="dialog-message" class="mt-2 text-sm text-zinc-600 dark:text-zinc-400"></p>
+
+                <div id="dialog-input-wrap" class="hidden mt-5">
+                    <input id="dialog-input" type="text"
+                           class="w-full px-4 py-3 rounded-2xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-black focus:outline-none focus:ring-2 focus:ring-amber-500"
+                           placeholder="">
+                    <p id="dialog-hint" class="mt-2 text-xs text-zinc-500"></p>
+                </div>
+            </div>
+            <div class="px-6 pb-6 flex gap-3 justify-end">
+                <button id="dialog-cancel"
+                        class="px-5 py-3 rounded-2xl border border-zinc-200 dark:border-zinc-700 hover:bg-zinc-50 dark:hover:bg-zinc-800 text-sm font-medium">
+                    Cancel
+                </button>
+                <button id="dialog-ok"
+                        class="px-5 py-3 rounded-2xl bg-zinc-900 text-white dark:bg-white dark:text-zinc-900 text-sm font-semibold">
+                    OK
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
